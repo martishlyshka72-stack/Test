@@ -122,7 +122,7 @@ svg.circle .fg{stroke:var(--primary);transition:stroke-dashoffset .6s}
 </style>
 </head>
 <body>
-<div id="home" class="screen active">
+  <div id="home" class="screen active">
   <h1>📋 Тесты — Сестринское дело</h1>
   <div class="sub">Итоговая аттестация · <span id="totalCount"></span> вопросов</div>
   <div id="dashboard" class="card"></div>
@@ -130,10 +130,10 @@ svg.circle .fg{stroke:var(--primary);transition:stroke-dashoffset .6s}
     <h2>⏸ Незавершённые тесты</h2>
     <div id="sessionsList"></div>
   </div>
+  <select id="themeSelect"></select>
   <button onclick="startTest()">▶ Начать тест</button>
   <button id="repeatBtn" class="sec" style="display:none" onclick="repeatErrors()">🔁 Повторить ошибки (<span id="errCount"></span>)</button>
   <h2>Настройки</h2>
-  <select id="themeSelect"></select>
   <button class="sec" onclick="showScreen('editor')">✏️ Редактор ответов</button>
   <button class="sec" onclick="showScreen('history')">📊 История результатов</button>
   <button class="sec" id="shuffleBtn" onclick="toggleShuffle()">🔀 Перемешать: выкл</button>
