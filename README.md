@@ -552,14 +552,11 @@ const RAW=[
 {t:"Уход",q:"при поступлении тяжелобольного в приемное отделение стационара медицинская сестра должна",a:["срочно вызвать дежурного врача","транспортировать пациента в реанимационное отделение","оформить необходимую медицинскую документацию","начать оказание медицинской помощи"],c:0,e:"Срочно вызвать врача."},
 {t:"История",q:"основоположницей системы ухода за пациентами является",a:["дарья севастопольская","доротея орем","екатерина бакунина","флоренс найтингейл"],c:3,e:"Флоренс Найтингейл."}
 ];
-
 let storage = JSON.parse(localStorage.getItem('quiz348_v2') || 'null') || { history:[], errorIds:[], customCorrect:{}, shuffle:false, session:null };
 const $ = id => document.getElementById(id);
 function save(){ localStorage.setItem('quiz348_v2', JSON.stringify(storage)); }
 for(const id in storage.customCorrect) if(RAW[id]) RAW[id].c = storage.customCorrect[id];
-
 let state = { questions:[], current:0, answers:[], sessionErrors:[], startTime:0, timerId:null, hintUsed:[] };
-
 function esc(s){ return String(s).replace(/[&<>"']/g, m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m])); }
 function closeModal(){ $('modal').classList.remove('show'); }
 function showModal(text, okText, cb){ $('modalText').textContent=text; $('modalOk').textContent=okText||'ОК'; $('modalOk').onclick=()=>{closeModal(); if(cb) cb();}; $('modal').classList.add('show'); }
@@ -570,7 +567,6 @@ function showScreen(name){
   if(name==='history') renderHistory();
   if(name==='editor') renderEditor();
 }
-
 function renderHome(){
   $('totalCount').textContent = RAW.length;
   const h = storage.history, dash = $('dashboard');
@@ -585,7 +581,6 @@ function renderHome(){
       </div>
       <div style="margin-top:10px;font-size:13px;color:var(--muted)">Попыток: <b>${h.length}</b> · Средний балл: <b>${avg}%</b></div>`;
   } else dash.innerHTML = `<div style="text-align:center;padding:10px">Ещё не проходил. Начни! 🚀</div>`;
-
   const themes=[...new Set(RAW.map(q=>q.t))];
   $('themeSelect').innerHTML = `<option value="all">Все вопросы (${RAW.length})</option>` + themes.map(t=>`<option value="${t}">${t} (${RAW.filter(q=>q.t===t).length})</option>`).join('');
   const errs=(storage.errorIds||[]).filter(id=>RAW[id]);
@@ -598,7 +593,6 @@ function renderHome(){
 }
 function toggleShuffle(){ storage.shuffle=!storage.shuffle; save(); renderHome(); }
 function resetAll(){ showModal('Сбросить всю историю, ошибки и правки?','Сбросить',()=>{ storage={history:[],errorIds:[],customCorrect:{},shuffle:false,session:null}; save(); renderHome(); }); }
-
 function shuffleArr(a){ const b=[...a]; for(let i=b.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[b[i],b[j]]=[b[j],b[i]];} return b; }
 function startTest(){
   const theme=$('themeSelect').value;
@@ -744,7 +738,6 @@ function showHistoryDetail(idx){
   showScreen('historyDetail');
 }
 function clearHistory(){ showModal('Очистить всю историю результатов?','Очистить',()=>{storage.history=[];save();renderHistory();}); }
-
 function renderEditor(){
   const sel=$('editorTheme'); const themes=[...new Set(RAW.map(q=>q.t))];
   if(!sel.options.length) sel.innerHTML=themes.map(t=>`<option value="${t}">${t}</option>`).join('');
@@ -762,7 +755,6 @@ function shareResult(){
   if(navigator.share) navigator.share({title:'Результат теста',text:text}).catch(()=>{}); else showModal(text);
 }
 function repeatErrorsFromResult(){ repeatErrors(); }
-
 renderHome();
 </script>
 </body>
