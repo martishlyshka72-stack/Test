@@ -22,7 +22,6 @@ body{
   background-repeat:no-repeat;
   background-attachment:fixed;
 }
-/* затемняющая плёнка на всех экранах */
 body::before{
   content:"";position:fixed;inset:0;
   background:linear-gradient(180deg,rgba(12,22,18,.78) 0%,rgba(12,22,18,.66) 45%,rgba(12,22,18,.80) 100%);
@@ -44,19 +43,15 @@ button{
 }
 button:active{transform:scale(.98)}
 button.sec{
-  background:rgba(255,255,255,.96);
-  color:var(--primary-dark);
-  border:1.5px solid var(--primary);
-  box-shadow:0 4px 14px rgba(0,0,0,.25);
+  background:rgba(255,255,255,.96);color:var(--primary-dark);
+  border:1.5px solid var(--primary);box-shadow:0 4px 14px rgba(0,0,0,.25);
   text-shadow:none;
 }
 button.warn{background:linear-gradient(135deg,#f0a95c 0%,#f7c98f 100%);color:#3a2a12;text-shadow:none}
 button.danger{background:linear-gradient(135deg,#e57866 0%,#f09a8c 100%)}
 button:disabled{background:#8fa39c;color:#e8f0ed;opacity:.75;cursor:not-allowed;box-shadow:none}
-/* ПЛОТНЫЕ БЕЛЫЕ КАРТОЧКИ — чтобы текст не сливался с фото */
 .card{
-  background:#ffffff;
-  color:var(--text);
+  background:#ffffff;color:var(--text);
   border-radius:18px;padding:18px;margin-bottom:14px;
   box-shadow:0 8px 28px rgba(0,0,0,.35);
   border:1px solid rgba(255,255,255,.6);
@@ -72,7 +67,6 @@ button:disabled{background:#8fa39c;color:#e8f0ed;opacity:.75;cursor:not-allowed;
 .answer.wrong{background:var(--red-bg);border-color:var(--red);box-shadow:0 2px 10px rgba(217,107,90,.25)}
 .answer.hint{background:var(--yellow-bg);border-color:var(--yellow);box-shadow:0 2px 10px rgba(224,155,74,.3)}
 .answer.disabled{pointer-events:none}
-/* статистика — белые плашки с чётким текстом */
 .stats-bar{display:flex;gap:10px;margin:14px 0;font-size:14px;font-weight:800}
 .stats-bar>div{flex:1;text-align:center;padding:12px 6px;border-radius:14px;background:#ffffff;color:var(--text);box-shadow:0 6px 20px rgba(0,0,0,.3);border:1px solid rgba(255,255,255,.6)}
 .stat-ok{color:var(--green)}.stat-err{color:var(--red)}.stat-pct{color:var(--primary-dark)}
@@ -114,12 +108,20 @@ svg.circle .fg{stroke:var(--primary);transition:stroke-dashoffset .6s}
 .history-badge{display:inline-block;padding:2px 8px;border-radius:8px;font-size:11px;font-weight:800;background:#eef8f4;color:var(--primary-dark);margin-right:4px}
 .hint-btn{background:linear-gradient(135deg,#f0a95c 0%,#f7c98f 100%);color:#3a2a12;text-shadow:none;margin-top:4px}
 .explain-box{background:#fff3e0;color:#4a3210;border-left:4px solid #e09b4a;padding:12px 14px;border-radius:10px;font-size:14px;margin-top:10px;line-height:1.45;font-weight:500}
-/* на главной заголовки/подзаголовки — белые с тенью (как просил) */
+#questionCard{
+  background:#ffffff !important;
+  color:#1f2d28 !important;
+  box-shadow:0 8px 28px rgba(0,0,0,.35) !important;
+  border:1px solid rgba(255,255,255,.6) !important;
+}
+#questionCard .q-text{color:#1f2d28 !important;font-weight:800 !important;text-shadow:none !important}
+#questionCard .q-number{color:#2e7d6b !important;text-shadow:none !important}
+#questionCard .answer{color:#1f2d28 !important}
 #home h1,#home h2{color:#fff;text-shadow:0 2px 8px rgba(0,0,0,.75)}
 #home .sub{color:rgba(255,255,255,.92);text-shadow:0 1px 4px rgba(0,0,0,.65)}
 </style>
 </head>
-<body class="home-bg">
+<body>
 <div id="home" class="screen active">
   <h1>📋 Тесты — Сестринское дело</h1>
   <div class="sub">Итоговая аттестация · <span id="totalCount"></span> вопросов</div>
@@ -137,8 +139,8 @@ svg.circle .fg{stroke:var(--primary);transition:stroke-dashoffset .6s}
 <div id="quiz" class="screen">
   <div class="back-link" onclick="confirmExit()">← Выйти</div>
   <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
-    <div id="progText" style="font-size:13px;color:var(--muted);font-weight:600">Вопрос 1 из 1</div>
-    <div id="timer" style="font-size:14px;font-weight:700;color:var(--primary-dark)">00:00</div>
+    <div id="progText" style="font-size:13px;color:#fff;font-weight:700;text-shadow:0 1px 4px rgba(0,0,0,.6)">Вопрос 1 из 1</div>
+    <div id="timer" style="font-size:14px;font-weight:800;color:#fff;text-shadow:0 1px 4px rgba(0,0,0,.6)">00:00</div>
   </div>
   <div class="progress-wrap"><div class="progress-fill" id="progFill"></div></div>
   <div class="stats-bar">
