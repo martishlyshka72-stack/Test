@@ -14,7 +14,36 @@
   --shadow-lg:0 4px 16px rgba(77,182,160,.12);
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-body{font-family:-apple-system,"Segoe UI",Roboto,sans-serif;margin:0;background:#fff;color:var(--text);line-height:1.5;min-height:100vh}
+body{
+  font-family:-apple-system,"Segoe UI",Roboto,sans-serif;
+  margin:0;
+  background-color:#2d3a35;
+  color:var(--text);
+  line-height:1.5;
+  min-height:100vh;
+}
+/* ФОН ТОЛЬКО НА ГЛАВНОЙ */
+body.home-bg{
+  background-image:url('https://img-20261215-002619-31.diskovod.online');
+  background-size:cover;
+  background-position:center top;
+  background-repeat:no-repeat;
+  background-attachment:fixed;
+  background-color:#2d3a35;
+}
+body.home-bg::before{
+  content:"";
+  position:fixed;
+  inset:0;
+  background:rgba(45,58,53,0.55);
+  z-index:-1;
+  pointer-events:none;
+}
+/* обычный фон для теста, редактора, истории */
+body:not(.home-bg){
+  background:#fff;
+  color:var(--text);
+}
 .screen{display:none;padding:16px;max-width:720px;margin:0 auto;padding-bottom:40px}
 .screen.active{display:block;animation:fade .25s ease}
 @keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
@@ -27,11 +56,17 @@ button.sec{background:#fff;color:var(--primary-dark);border:1.5px solid var(--pr
 button.warn{background:linear-gradient(135deg,#f5b878 0%,#f7c98f 100%);box-shadow:0 3px 10px rgba(245,184,120,.3)}
 button.danger{background:linear-gradient(135deg,#ef8a7a 0%,#f5a396 100%);box-shadow:0 3px 10px rgba(239,138,122,.25)}
 button:disabled{background:#cfded9;box-shadow:none;opacity:.6;cursor:not-allowed}
-.card{background:var(--card);border-radius:18px;padding:18px;margin-bottom:14px;box-shadow:var(--shadow);border:1px solid var(--border)}
+.card{
+  background:rgba(255,255,255,0.94);
+  backdrop-filter:blur(6px);
+  border-radius:18px;
+  padding:18px;
+  margin-bottom:14px;
+  box-shadow:var(--shadow);
+  border:1px solid var(--border);
+}
 .progress-wrap{height:10px;background:var(--border);border-radius:5px;overflow:hidden;margin:12px 0}
 .progress-fill{height:100%;background:linear-gradient(90deg,var(--primary),var(--primary-2));transition:width .4s ease;width:0;border-radius:5px}
-.progress-fill.good{background:linear-gradient(90deg,#4db6a0,#7dd4bf)}
-.progress-fill.bad{background:linear-gradient(90deg,#ef8a7a,#f5a396)}
 .q-number{font-size:12px;color:var(--primary-dark);margin-bottom:6px;text-transform:uppercase;letter-spacing:.5px;font-weight:600}
 .q-text{font-size:17px;font-weight:600;margin-bottom:14px;line-height:1.45}
 .answer{display:flex;align-items:flex-start;padding:14px 16px;margin:8px 0;border-radius:14px;background:#f6fbf9;border:2px solid transparent;cursor:pointer;font-size:15px;transition:all .2s}
@@ -42,7 +77,7 @@ button:disabled{background:#cfded9;box-shadow:none;opacity:.6;cursor:not-allowed
 .answer.hint{background:var(--yellow-bg);border-color:var(--yellow);box-shadow:0 2px 8px rgba(245,184,120,.3)}
 .answer.disabled{pointer-events:none}
 .stats-bar{display:flex;gap:10px;margin:14px 0;font-size:14px;font-weight:600}
-.stats-bar>div{flex:1;text-align:center;padding:12px 6px;border-radius:14px;background:var(--card);box-shadow:var(--shadow);border:1px solid var(--border)}
+.stats-bar>div{flex:1;text-align:center;padding:12px 6px;border-radius:14px;background:rgba(255,255,255,0.94);backdrop-filter:blur(6px);box-shadow:var(--shadow);border:1px solid var(--border)}
 .stat-ok{color:var(--green)}
 .stat-err{color:var(--red)}
 .stat-pct{color:var(--primary-dark)}
@@ -58,17 +93,20 @@ button:disabled{background:#cfded9;box-shadow:none;opacity:.6;cursor:not-allowed
 .theme-pct.good{color:var(--green)}
 .theme-pct.mid{color:#e0a458}
 .theme-pct.bad{color:var(--red)}
-.error-item{padding:14px;border-left:4px solid var(--red);background:var(--card);border-radius:12px;margin-bottom:10px;font-size:14px;box-shadow:var(--shadow);border-top:1px solid var(--border);border-right:1px solid var(--border);border-bottom:1px solid var(--border)}
+.error-item{padding:14px;border-left:4px solid var(--red);background:rgba(255,255,255,0.94);backdrop-filter:blur(6px);border-radius:12px;margin-bottom:10px;font-size:14px;box-shadow:var(--shadow);border-top:1px solid var(--border);border-right:1px solid var(--border);border-bottom:1px solid var(--border)}
 .error-q{font-weight:600;margin-bottom:6px}
 .error-wrong{color:var(--red);margin:4px 0}
 .error-right{color:var(--green);font-weight:600}
-.editor-item{padding:14px;background:var(--card);border-radius:14px;margin-bottom:10px;font-size:14px;box-shadow:var(--shadow);border:1px solid var(--border)}
+.editor-item{padding:14px;background:rgba(255,255,255,0.94);backdrop-filter:blur(6px);border-radius:14px;margin-bottom:10px;font-size:14px;box-shadow:var(--shadow);border:1px solid var(--border)}
 .editor-q{font-weight:600;margin-bottom:8px}
 .editor-answers label{display:block;padding:9px 10px;margin:4px 0;background:#f6fbf9;border-radius:10px;cursor:pointer;transition:background .15s}
 .editor-answers label:active{background:#eef8f4}
 .editor-answers input{margin-right:8px;accent-color:var(--primary)}
-select{font-family:inherit;font-size:16px;padding:13px;border-radius:12px;border:1.5px solid var(--border);width:100%;background:var(--card);color:var(--text);margin-bottom:10px}
+select{font-family:inherit;font-size:16px;padding:13px;border-radius:12px;border:1.5px solid var(--border);width:100%;background:rgba(255,255,255,0.94);backdrop-filter:blur(6px);color:var(--text);margin-bottom:10px}
 .back-link{display:inline-block;color:var(--primary-dark);font-size:15px;margin-bottom:10px;cursor:pointer;font-weight:600}
+body.home-bg .back-link{color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.4)}
+body.home-bg .sub{color:rgba(255,255,255,0.85)}
+body.home-bg h1,body.home-bg h2{color:#fff;text-shadow:0 1px 4px rgba(0,0,0,.45)}
 .circle-wrap{display:flex;justify-content:center;margin:10px 0}
 svg.circle{width:140px;height:140px;transform:rotate(-90deg)}
 svg.circle circle{fill:none;stroke-width:12;stroke-linecap:round}
@@ -80,33 +118,27 @@ svg.circle .fg{stroke:var(--primary);transition:stroke-dashoffset .6s}
 .modal{background:var(--card);border-radius:20px;padding:22px;max-width:400px;width:100%;box-shadow:var(--shadow-lg);animation:pop .25s ease}
 @keyframes pop{from{opacity:0;transform:scale(.9)}to{opacity:1;transform:scale(1)}}
 .modal p{margin:0 0 16px;font-size:15px}
-.search-box{width:100%;padding:12px 14px;border-radius:12px;border:1.5px solid var(--border);background:var(--card);color:var(--text);font-size:15px;margin-bottom:10px;font-family:inherit}
+.search-box{width:100%;padding:12px 14px;border-radius:12px;border:1.5px solid var(--border);background:rgba(255,255,255,0.94);backdrop-filter:blur(6px);color:var(--text);font-size:15px;margin-bottom:10px;font-family:inherit}
 .search-box:focus{outline:none;border-color:var(--primary)}
-.history-item{padding:14px;background:var(--card);border-radius:14px;margin-bottom:10px;box-shadow:var(--shadow);border:1px solid var(--border);cursor:pointer;transition:transform .15s}
+.history-item{padding:14px;background:rgba(255,255,255,0.94);backdrop-filter:blur(6px);border-radius:14px;margin-bottom:10px;box-shadow:var(--shadow);border:1px solid var(--border);cursor:pointer;transition:transform .15s}
 .history-item:active{transform:scale(.98)}
 .history-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
 .history-pct{font-size:20px;font-weight:700}
 .history-meta{font-size:12px;color:var(--muted)}
 .history-badge{display:inline-block;padding:2px 8px;border-radius:8px;font-size:11px;font-weight:600;background:#eef8f4;color:var(--primary-dark);margin-right:4px}
 .hint-btn{background:linear-gradient(135deg,#f5b878 0%,#f7c98f 100%);box-shadow:0 3px 10px rgba(245,184,120,.3);margin-top:4px}
-.timer-badge{font-variant-numeric:tabular-nums}
 .explain-box{background:var(--yellow-bg);border-left:4px solid var(--yellow);padding:12px 14px;border-radius:10px;font-size:14px;margin-top:10px;line-height:1.45;animation:fade .3s ease}
-.export-area{width:100%;height:80px;font-family:monospace;font-size:12px;border-radius:10px;border:1.5px solid var(--border);padding:8px;resize:vertical}
 </style>
 </head>
-<body>
-
+<body class="home-bg">
 <!-- ГЛАВНАЯ -->
 <div id="home" class="screen active">
   <h1>📋 Тесты — Сестринское дело</h1>
   <div class="sub">Итоговая аттестация · <span id="totalCount"></span> вопросов</div>
-
   <div id="dashboard" class="card"></div>
-
   <button id="resumeBtn" style="display:none" onclick="resumeSession()">⏵ Продолжить (<span id="resumeCount"></span>)</button>
   <button onclick="startTest()">▶ Начать тест</button>
   <button id="repeatBtn" class="sec" style="display:none" onclick="repeatErrors()">🔁 Повторить ошибки (<span id="errCount"></span>)</button>
-
   <h2>Настройки</h2>
   <select id="themeSelect"></select>
   <button class="sec" onclick="showScreen('editor')">✏️ Редактор ответов</button>
@@ -114,33 +146,28 @@ svg.circle .fg{stroke:var(--primary);transition:stroke-dashoffset .6s}
   <button class="sec" id="shuffleBtn" onclick="toggleShuffle()">🔀 Перемешать: выкл</button>
   <button class="danger" onclick="resetAll()">🗑 Сбросить всё</button>
 </div>
-
 <!-- ТЕСТ -->
 <div id="quiz" class="screen">
   <div class="back-link" onclick="confirmExit()">← Выйти</div>
   <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
     <div id="progText" style="font-size:13px;color:var(--muted);font-weight:600">Вопрос 1 из 1</div>
-    <div id="timer" class="timer-badge" style="font-size:14px;font-weight:700;color:var(--primary-dark)">00:00</div>
+    <div id="timer" style="font-size:14px;font-weight:700;color:var(--primary-dark)">00:00</div>
   </div>
   <div class="progress-wrap"><div class="progress-fill" id="progFill"></div></div>
-
   <div class="stats-bar">
     <div>✅ <span id="okCount" class="stat-ok">0</span></div>
     <div>❌ <span id="errCount2" class="stat-err">0</span></div>
     <div>📊 <span id="pctCount" class="stat-pct">0%</span></div>
   </div>
-
   <div class="card" id="questionCard">
     <div class="q-number" id="qTheme"></div>
     <div class="q-text" id="qText"></div>
     <div id="answersWrap"></div>
     <div id="explainWrap"></div>
   </div>
-
   <button class="hint-btn" id="hintBtn" onclick="useHint()">💡 Подсказать ответ</button>
   <button id="nextBtn" onclick="nextQuestion()" disabled>Дальше →</button>
 </div>
-
 <!-- РЕЗУЛЬТАТ -->
 <div id="results" class="screen">
   <h1>Результат</h1>
@@ -149,24 +176,19 @@ svg.circle .fg{stroke:var(--primary);transition:stroke-dashoffset .6s}
   </div>
   <div class="circle-text" id="resPercent">0%</div>
   <div class="grade" id="resGrade"></div>
-
   <div class="stats-bar">
     <div>✅ <span id="resOk" class="stat-ok">0</span></div>
     <div>❌ <span id="resErr" class="stat-err">0</span></div>
     <div>⏱ <span id="resTime" style="color:var(--primary-dark)">0:00</span></div>
   </div>
-
   <h2>По темам</h2>
   <div class="card" id="themeStats"></div>
-
   <h2>Ошибки</h2>
   <div id="errorsList"></div>
-
   <button id="repeatResBtn" class="warn" onclick="repeatErrorsFromResult()">🔁 Повторить только ошибки</button>
   <button class="sec" onclick="shareResult()">📤 Поделиться результатом</button>
   <button class="sec" onclick="showScreen('home')">🏠 На главную</button>
 </div>
-
 <!-- ИСТОРИЯ -->
 <div id="history" class="screen">
   <div class="back-link" onclick="showScreen('home')">← Назад</div>
@@ -175,13 +197,11 @@ svg.circle .fg{stroke:var(--primary);transition:stroke-dashoffset .6s}
   <div id="historyList"></div>
   <button class="sec" onclick="clearHistory()">🗑 Очистить историю</button>
 </div>
-
 <!-- ДЕТАЛИ ИСТОРИИ -->
 <div id="historyDetail" class="screen">
   <div class="back-link" onclick="showScreen('history')">← Назад к истории</div>
   <div id="historyDetailContent"></div>
 </div>
-
 <!-- РЕДАКТОР -->
 <div id="editor" class="screen">
   <div class="back-link" onclick="showScreen('home')">← Назад</div>
@@ -191,7 +211,6 @@ svg.circle .fg{stroke:var(--primary);transition:stroke-dashoffset .6s}
   <input class="search-box" id="editorSearch" placeholder="🔍 Поиск по вопросу..." oninput="renderEditor()">
   <div id="editorList"></div>
 </div>
-
 <!-- МОДАЛКА -->
 <div class="modal-overlay" id="modal">
   <div class="modal">
@@ -199,9 +218,8 @@ svg.circle .fg{stroke:var(--primary);transition:stroke-dashoffset .6s}
     <button id="modalOk" onclick="closeModal()">ОК</button>
   </div>
 </div>
-
 <script>
-const RAW=[
+const RAW=[[
 {t:"Акушерство",q:"оценка новорожденного по шкале апгар проводится",a:["перед переводом из родового блока","на 10 минуте жизни","на 1-ой и 5-ой минутах жизни","перед выпиской из родильного дома"],c:2,e:"Шкала Апгар — стандартная оценка состояния новорождённого на 1-й и 5-й минутах жизни."},
 {t:"Акушерство",q:"гипогалактией называется",a:["непереносимость грудного молока у ребенка","воспаление молочной железы у женщины","снижение потребности ребенка в грудном молоке","снижение выработки молока в молочных железах"],c:3,e:"Гипогалактия — снижение лактации (выработки молока) у женщины."},
 {t:"Акушерство",q:"первым периодом родов считается период",a:["от начала родовой деятельности до раскрытия шейки матки","с момента рождения плода до рождения последа","от раскрытия шейки матки до изгнания плода","с момента отхождения околоплодных вод"],c:0,e:"Первый период родов — раскрытие шейки матки (от начала схваток до полного раскрытия)."},
