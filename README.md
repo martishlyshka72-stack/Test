@@ -126,7 +126,10 @@ svg.circle .fg{stroke:var(--primary);transition:stroke-dashoffset .6s}
   <h1>📋 Тесты — Сестринское дело</h1>
   <div class="sub">Итоговая аттестация · <span id="totalCount"></span> вопросов</div>
   <div id="dashboard" class="card"></div>
-  <button id="resumeBtn" style="display:none" onclick="resumeSession()">⏵ Продолжить (<span id="resumeCount"></span>)</button>
+  <div id="sessionsWrap" style="display:none">
+    <h2>⏸ Незавершённые тесты</h2>
+    <div id="sessionsList"></div>
+  </div>
   <button onclick="startTest()">▶ Начать тест</button>
   <button id="repeatBtn" class="sec" style="display:none" onclick="repeatErrors()">🔁 Повторить ошибки (<span id="errCount"></span>)</button>
   <h2>Настройки</h2>
