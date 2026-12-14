@@ -552,105 +552,198 @@ const RAW=[
 {t:"Уход",q:"при поступлении тяжелобольного в приемное отделение стационара медицинская сестра должна",a:["срочно вызвать дежурного врача","транспортировать пациента в реанимационное отделение","оформить необходимую медицинскую документацию","начать оказание медицинской помощи"],c:0,e:"Срочно вызвать врача."},
 {t:"История",q:"основоположницей системы ухода за пациентами является",a:["дарья севастопольская","доротея орем","екатерина бакунина","флоренс найтингейл"],c:3,e:"Флоренс Найтингейл."}
 ];
-let storage = JSON.parse(localStorage.getItem('quiz348_v2') || 'null') || { history:[], errorIds:[], customCorrect:{}, shuffle:false, session:null };
-const $ = id => document.getElementById(id);
-function save(){ localStorage.setItem('quiz348_v2', JSON.stringify(storage)); }
-for(const id in storage.customCorrect) if(RAW[id]) RAW[id].c = storage.customCorrect[id];
-let state = { questions:[], current:0, answers:[], sessionErrors:[], startTime:0, timerId:null, hintUsed:[] };
-function esc(s){ return String(s).replace(/[&<>"']/g, m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m])); }
-function closeModal(){ $('modal').classList.remove('show'); }
-function showModal(text, okText, cb){ $('modalText').textContent=text; $('modalOk').textContent=okText||'ОК'; $('modalOk').onclick=()=>{closeModal(); if(cb) cb();}; $('modal').classList.add('show'); }
+// ---------- ХРАНИЛИЩЕ ----------
+function loadStorage(){
+  try{
+    const s=localStorage.getItem('quiz348_v3');
+    if(s)return JSON.parse(s);
+  }catch(e){}
+  return{history:[],errorIds:[],customCorrect:{},shuffle:false,sessions:[]};
+}
+let storage=loadStorage();
+if(!Array.isArray(storage.sessions))storage.sessions=[];
+// миграция старой одиночной сессии
+if(storage.session&&storage.session.questions&&storage.session.questions.length){
+  storage.sessions.unshift({
+    id:'s_'+Date.now(),
+    date:Date.now(),
+    theme:storage.session.theme||'Смешанный тест',
+    total:storage.session.questions.length,
+    questions:storage.session.questions,
+    current:storage.session.current||0,
+    answers:storage.session.answers||[],
+    sessionErrors:storage.session.sessionErrors||[],
+    startTime:storage.session.startTime||Date.now()
+  });
+  delete storage.session;
+}
+function save(){try{localStorage.setItem('quiz348_v3',JSON.stringify(storage))}catch(e){}}
+save();
+for(const id in storage.customCorrect){if(RAW[id])RAW[id].c=storage.customCorrect[id];}
+const $=id=>document.getElementById(id);
+function esc(s){return String(s).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));}
+let state={questions:[],current:0,answers:[],sessionErrors:[],startTime:0,timerId:null,hintUsed:[],sessionId:null,theme:''};
+// ---------- МОДАЛКА / ЭКРАНЫ ----------
+function closeModal(){$('modal').classList.remove('show');}
+function showModal(text,okText,cb){
+  $('modalText').textContent=text;
+  $('modalOk').textContent=okText||'ОК';
+  $('modalOk').onclick=()=>{closeModal();if(cb)cb();};
+  $('modal').classList.add('show');
+}
 function showScreen(name){
   document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
-  $(name).classList.add('active'); window.scrollTo(0,0);
-  if(name==='home') renderHome();
-  if(name==='history') renderHistory();
-  if(name==='editor') renderEditor();
+  $(name).classList.add('active');
+  window.scrollTo(0,0);
+  if(name==='home')renderHome();
+  if(name==='editor')renderEditor();
+  if(name==='history')renderHistory();
 }
+// ---------- ГЛАВНАЯ ----------
 function renderHome(){
-  $('totalCount').textContent = RAW.length;
-  const h = storage.history, dash = $('dashboard');
+  $('totalCount').textContent=RAW.length;
+  const dash=$('dashboard'),h=storage.history;
   if(h.length){
-    const last=h[0], pct=Math.round(last.ok/last.total*100);
-    const color = pct>=90?'var(--green)':pct>=70?'#e0a458':'var(--red)';
-    const avg = Math.round(h.reduce((s,x)=>s+x.ok/x.total*100,0)/h.length);
-    dash.innerHTML = `<div style="font-size:13px;color:var(--muted);margin-bottom:6px">Последний результат</div>
+    const last=h[0],pct=Math.round(last.ok/last.total*100);
+    const color=pct>=90?'var(--green)':pct>=70?'#e0a458':'var(--red)';
+    const avg=Math.round(h.reduce((s,x)=>s+x.ok/x.total*100,0)/h.length);
+    dash.innerHTML=`<div style="font-size:13px;color:var(--muted);margin-bottom:6px">Последний результат</div>
       <div style="display:flex;justify-content:space-between;align-items:center">
         <div style="font-size:32px;font-weight:700;color:${color}">${pct}%</div>
         <div style="text-align:right;font-size:13px;color:var(--muted)">✅ ${last.ok} · ❌ ${last.err}<br>${new Date(last.date).toLocaleString('ru')}</div>
       </div>
       <div style="margin-top:10px;font-size:13px;color:var(--muted)">Попыток: <b>${h.length}</b> · Средний балл: <b>${avg}%</b></div>`;
-  } else dash.innerHTML = `<div style="text-align:center;padding:10px">Ещё не проходил. Начни! 🚀</div>`;
+  }else{
+    dash.innerHTML=`<div style="text-align:center;padding:10px">Ещё не проходил. Начни! 🚀</div>`;
+  }
   const themes=[...new Set(RAW.map(q=>q.t))];
-  $('themeSelect').innerHTML = `<option value="all">Все вопросы (${RAW.length})</option>` + themes.map(t=>`<option value="${t}">${t} (${RAW.filter(q=>q.t===t).length})</option>`).join('');
+  $('themeSelect').innerHTML=`<option value="all">Все вопросы (${RAW.length})</option>`+
+    themes.map(t=>`<option value="${t}">${t} (${RAW.filter(q=>q.t===t).length})</option>`).join('');
   const errs=(storage.errorIds||[]).filter(id=>RAW[id]);
-  $('repeatBtn').style.display = errs.length?'block':'none'; $('errCount').textContent = errs.length;
-  $('shuffleBtn').textContent = '🔀 Перемешать: ' + (storage.shuffle?'вкл':'выкл');
-  const rs = $('resumeBtn');
-  if(storage.session && storage.session.questions && storage.session.questions.length){
-    rs.style.display='block'; $('resumeCount').textContent = `${storage.session.current+1} из ${storage.session.questions.length}`;
-  } else rs.style.display='none';
+  $('repeatBtn').style.display=errs.length?'block':'none';
+  $('errCount').textContent=errs.length;
+  $('shuffleBtn').textContent='🔀 Перемешать: '+(storage.shuffle?'вкл':'выкл');
+  // список незавершённых
+  const wrap=$('sessionsWrap'),list=$('sessionsList');
+  if(!wrap||!list)return;
+  if(storage.sessions.length){
+    wrap.style.display='block';
+    list.innerHTML=storage.sessions.map(s=>{
+      const done=(s.answers||[]).length;
+      const total=s.total||(s.questions||[]).length;
+      const cur=Math.min((s.current||0)+1,total);
+      const d=new Date(s.date).toLocaleString('ru');
+      return `<div class="card" style="margin-bottom:10px">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
+          <div style="font-weight:800">${esc(s.theme||'Тест')}</div>
+          <div style="font-size:12px;color:var(--muted)">${d}</div>
+        </div>
+        <div style="font-size:13px;color:var(--muted);margin-bottom:10px">Вопрос ${cur} из ${total} · отвечено ${done}</div>
+        <button onclick="resumeSessionById('${s.id}')">⏵ Продолжить</button>
+        <button class="sec" onclick="removeSession('${s.id}')">🗑 Удалить</button>
+      </div>`;
+    }).join('');
+  }else{
+    wrap.style.display='none';
+    list.innerHTML='';
+  }
 }
-function toggleShuffle(){ storage.shuffle=!storage.shuffle; save(); renderHome(); }
-function resetAll(){ showModal('Сбросить всю историю, ошибки и правки?','Сбросить',()=>{ storage={history:[],errorIds:[],customCorrect:{},shuffle:false,session:null}; save(); renderHome(); }); }
-function shuffleArr(a){ const b=[...a]; for(let i=b.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[b[i],b[j]]=[b[j],b[i]];} return b; }
+function toggleShuffle(){storage.shuffle=!storage.shuffle;save();renderHome();}
+function resetAll(){
+  showModal('Сбросить всю историю, ошибки, незавершённые тесты и правки ответов?','Сбросить',()=>{
+    storage={history:[],errorIds:[],customCorrect:{},shuffle:false,sessions:[]};
+    save();renderHome();
+  });
+}
+// ---------- СЕССИИ ----------
+function saveSession(){
+  if(!state.questions||!state.questions.length)return;
+  let rec=storage.sessions.find(s=>s.id===state.sessionId);
+  if(!rec){
+    rec={id:'s_'+Date.now(),date:Date.now(),theme:state.theme||'Смешанный тест',total:state.questions.length};
+    storage.sessions.unshift(rec);
+    state.sessionId=rec.id;
+  }
+  rec.questions=state.questions.map(q=>q._id);
+  rec.current=state.current;
+  rec.answers=state.answers;
+  rec.sessionErrors=state.sessionErrors;
+  rec.startTime=state.startTime;
+  rec.date=Date.now();
+  rec.total=state.questions.length;
+  rec.theme=state.theme||'Смешанный тест';
+  save();
+}
+function removeSession(id){
+  storage.sessions=storage.sessions.filter(s=>s.id!==id);
+  save();renderHome();
+}
+function resumeSessionById(id){
+  const s=storage.sessions.find(x=>x.id===id);
+  if(!s){showModal('Сессия не найдена');return;}
+  const pool=s.questions.map(qid=>RAW[qid]).filter(Boolean).map(q=>({...q,_id:RAW.indexOf(q)}));
+  if(!pool.length){showModal('Вопросы не найдены');removeSession(id);return;}
+  state={
+    questions:pool,
+    current:Math.min(s.current||0,pool.length-1),
+    answers:s.answers||[],
+    sessionErrors:s.sessionErrors||[],
+    startTime:s.startTime||Date.now(),
+    timerId:null,hintUsed:[],sessionId:s.id,theme:s.theme
+  };
+  showScreen('quiz');startTimer();renderQuestion();
+}
+function resumeSession(){/* оставлено для совместимости */}
+// ---------- ТЕСТ ----------
+function shuffleArr(a){const b=[...a];for(let i=b.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[b[i],b[j]]=[b[j],b[i]];}return b;}
 function startTest(){
   const theme=$('themeSelect').value;
-  let pool = theme==='all'?[...RAW]:RAW.filter(q=>q.t===theme);
-  pool = pool.map(q=>({...q,_id:RAW.indexOf(q)}));
-  if(storage.shuffle) pool = shuffleArr(pool);
-  startWithQuestions(pool);
+  let pool=theme==='all'?[...RAW]:RAW.filter(q=>q.t===theme);
+  pool=pool.map(q=>({...q,_id:RAW.indexOf(q)}));
+  if(storage.shuffle)pool=shuffleArr(pool);
+  startWithQuestions(pool,theme==='all'?'Все вопросы':theme);
 }
 function repeatErrors(){
   const ids=(storage.errorIds||[]).filter(id=>RAW[id]);
-  if(!ids.length){ showModal('Ошибок нет! 🎉'); return; }
+  if(!ids.length){showModal('Ошибок нет! 🎉');return;}
   let pool=ids.map(id=>({...RAW[id],_id:id}));
-  if(storage.shuffle) pool=shuffleArr(pool);
-  startWithQuestions(pool);
+  if(storage.shuffle)pool=shuffleArr(pool);
+  startWithQuestions(pool,'Повтор ошибок');
 }
-function startWithQuestions(pool){
-  state={questions:pool,current:0,answers:[],sessionErrors:[],startTime:Date.now(),timerId:null,hintUsed:[]};
-  saveSession(); showScreen('quiz'); startTimer(); renderQuestion();
-}
-function saveSession(){
-  storage.session={questions:state.questions.map(q=>q._id),current:state.current,answers:state.answers,sessionErrors:state.sessionErrors,startTime:state.startTime};
-  save();
-}
-function resumeSession(){
-  if(!storage.session) return;
-  const s=storage.session;
-  const pool=s.questions.map(id=>RAW[id]).filter(Boolean).map(q=>({...q,_id:RAW.indexOf(q)}));
-  state={questions:pool,current:Math.min(s.current,pool.length-1),answers:s.answers||[],sessionErrors:s.sessionErrors||[],startTime:s.startTime||Date.now(),timerId:null,hintUsed:[]};
-  showScreen('quiz'); startTimer(); renderQuestion();
+function startWithQuestions(pool,themeName){
+  if(!pool.length){showModal('Нет вопросов');return;}
+  state={questions:pool,current:0,answers:[],sessionErrors:[],startTime:Date.now(),timerId:null,hintUsed:[],sessionId:'s_'+Date.now(),theme:themeName||'Смешанный тест'};
+  saveSession();
+  showScreen('quiz');startTimer();renderQuestion();
 }
 function startTimer(){
-  if(state.timerId) clearInterval(state.timerId);
+  if(state.timerId)clearInterval(state.timerId);
   state.timerId=setInterval(()=>{
     const sec=Math.floor((Date.now()-state.startTime)/1000);
     $('timer').textContent=String(Math.floor(sec/60)).padStart(2,'0')+':'+String(sec%60).padStart(2,'0');
   },1000);
 }
 function renderQuestion(){
-  const q=state.questions[state.current], total=state.questions.length, idx=state.current;
+  const q=state.questions[state.current],total=state.questions.length,idx=state.current;
   $('progText').textContent=`Вопрос ${idx+1} из ${total}`;
   $('progFill').style.width=(idx/total*100)+'%';
   $('qTheme').textContent='📁 '+q.t;
   $('qText').textContent=q.q;
-  const wrap=$('answersWrap'); wrap.innerHTML='';
+  const wrap=$('answersWrap');wrap.innerHTML='';
   q.a.forEach((ans,i)=>{
-    const label=document.createElement('label'); label.className='answer';
-    const r=document.createElement('input'); r.type='radio'; r.name='ans'; r.value=i;
+    const label=document.createElement('label');label.className='answer';
+    const r=document.createElement('input');r.type='radio';r.name='ans';r.value=i;
     r.addEventListener('change',()=>selectAnswer(i));
     label.appendChild(r);
-    const sp=document.createElement('span'); sp.textContent=ans; label.appendChild(sp);
+    const sp=document.createElement('span');sp.textContent=ans;label.appendChild(sp);
     wrap.appendChild(label);
   });
   $('explainWrap').innerHTML='';
-  $('hintBtn').disabled=false; $('hintBtn').style.display='block';
-  $('nextBtn').disabled=true; $('nextBtn').textContent = idx===total-1?'Завершить ✓':'Дальше →';
-  $('questionCard').style.background='var(--card)';
-  const ok=state.answers.filter(a=>a.correct).length, err=state.answers.filter(a=>!a.correct).length;
-  $('okCount').textContent=ok; $('errCount2').textContent=err;
+  $('hintBtn').disabled=false;$('hintBtn').style.display='block';
+  $('nextBtn').disabled=true;$('nextBtn').textContent=idx===total-1?'Завершить ✓':'Дальше →';
+  $('questionCard').style.background='#ffffff';
+  const ok=state.answers.filter(a=>a.correct).length,err=state.answers.filter(a=>!a.correct).length;
+  $('okCount').textContent=ok;$('errCount2').textContent=err;
   $('pctCount').textContent=(state.answers.length?Math.round(ok/state.answers.length*100):0)+'%';
 }
 function useHint(){
@@ -664,97 +757,200 @@ function useHint(){
   $('hintBtn').disabled=true;
 }
 function selectAnswer(chosen){
-  const q=state.questions[state.current], ok=chosen===q.c;
+  const q=state.questions[state.current],ok=chosen===q.c;
   const labels=document.querySelectorAll('#answersWrap .answer');
   labels.forEach(l=>{l.classList.add('disabled');l.classList.remove('hint');});
   labels[q.c].classList.add('correct');
-  if(!ok) labels[chosen].classList.add('wrong');
-  $('questionCard').style.background=ok?'var(--green-bg)':'var(--red-bg)';
+  if(!ok)labels[chosen].classList.add('wrong');
+  $('questionCard').style.background=ok?'#d9f2ea':'#fce4de';
   state.answers.push({id:q._id,correct:ok,chosen});
-  if(!ok) state.sessionErrors.push(q._id);
-  const o=state.answers.filter(a=>a.correct).length, e=state.answers.filter(a=>!a.correct).length;
-  $('okCount').textContent=o; $('errCount2').textContent=e;
+  if(!ok)state.sessionErrors.push(q._id);
+  const o=state.answers.filter(a=>a.correct).length,e=state.answers.filter(a=>!a.correct).length;
+  $('okCount').textContent=o;$('errCount2').textContent=e;
   $('pctCount').textContent=Math.round(o/state.answers.length*100)+'%';
-  $('nextBtn').disabled=false; $('progFill').style.width=((state.current+1)/state.questions.length*100)+'%';
-  $('hintBtn').disabled=true; saveSession();
+  $('nextBtn').disabled=false;
+  $('progFill').style.width=((state.current+1)/state.questions.length*100)+'%';
+  $('hintBtn').disabled=true;
+  saveSession();
 }
 function nextQuestion(){
-  state.current++; saveSession();
-  if(state.current>=state.questions.length) finishTest(); else renderQuestion();
+  state.current++;saveSession();
+  if(state.current>=state.questions.length)finishTest();
+  else renderQuestion();
 }
 function confirmExit(){
-  showModal('Выйти из теста? Прогресс сохранится.','Выйти',()=>{
-    clearInterval(state.timerId); state.timerId=null; saveSession(); showScreen('home');
+  showModal('Выйти из теста? Он сохранится в «Незавершённые», сможешь продолжить.','Выйти',()=>{
+    clearInterval(state.timerId);state.timerId=null;
+    saveSession();
+    showScreen('home');
   });
 }
 function finishTest(){
-  clearInterval(state.timerId); state.timerId=null;
-  const total=state.answers.length, ok=state.answers.filter(a=>a.correct).length, err=total-ok;
+  clearInterval(state.timerId);state.timerId=null;
+  const total=state.answers.length,ok=state.answers.filter(a=>a.correct).length,err=total-ok;
   const pct=Math.round(ok/total*100);
   $('resPercent').textContent=pct+'%';
   const g=pct>=90?['excellent','Отлично! 🎉']:pct>=70?['good','Хорошо 👍']:['bad','Надо повторить 📖'];
-  $('resGrade').textContent=g[1]; $('resGrade').className='grade '+g[0];
-  const circ=$('circleFg'); circ.style.strokeDashoffset=377*(1-pct/100); circ.style.stroke=pct>=70?'var(--green)':'var(--red)';
-  $('resOk').textContent=ok; $('resErr').textContent=err;
+  $('resGrade').textContent=g[1];$('resGrade').className='grade '+g[0];
+  const circ=$('circleFg');
+  circ.style.strokeDashoffset=377*(1-pct/100);
+  circ.style.stroke=pct>=70?'var(--green)':'var(--red)';
+  $('resOk').textContent=ok;$('resErr').textContent=err;
   const sec=Math.floor((Date.now()-state.startTime)/1000);
   $('resTime').textContent=Math.floor(sec/60)+':'+String(sec%60).padStart(2,'0');
   const themeMap={};
-  state.answers.forEach(a=>{ const q=RAW[a.id]; if(!themeMap[q.t]) themeMap[q.t]={ok:0,total:0}; themeMap[q.t].total++; if(a.correct) themeMap[q.t].ok++; });
-  $('themeStats').innerHTML=Object.entries(themeMap).map(([t,d])=>{const p=Math.round(d.ok/d.total*100);const cls=p>=90?'good':p>=70?'mid':'bad';return `<div class="theme-row"><div class="theme-name">${esc(t)}</div><div class="theme-pct ${cls}">${p}% (${d.ok}/${d.total})</div></div>`;}).join('');
+  state.answers.forEach(a=>{
+    const q=RAW[a.id];
+    if(!themeMap[q.t])themeMap[q.t]={ok:0,total:0};
+    themeMap[q.t].total++;if(a.correct)themeMap[q.t].ok++;
+  });
+  $('themeStats').innerHTML=Object.entries(themeMap).map(([t,d])=>{
+    const p=Math.round(d.ok/d.total*100);
+    const cls=p>=90?'good':p>=70?'mid':'bad';
+    return `<div class="theme-row"><div class="theme-name">${esc(t)}</div><div class="theme-pct ${cls}">${p}% (${d.ok}/${d.total})</div></div>`;
+  }).join('');
   const wrongs=state.answers.filter(a=>!a.correct);
-  $('errorsList').innerHTML=wrongs.length?wrongs.map(a=>{const q=RAW[a.id];return `<div class="error-item"><div class="error-q">${esc(q.q)}</div><div class="error-wrong">❌ Твой ответ: ${esc(q.a[a.chosen])}</div><div class="error-right">✅ Правильно: ${esc(q.a[q.c])}</div><div style="margin-top:6px;font-size:13px;color:var(--muted)">${esc(q.e||'')}</div></div>`;}).join(''):'<div class="card" style="text-align:center">Ошибок нет! Идеально! 🏆</div>';
-  storage.history.unshift({id:Date.now(),date:Date.now(),ok,err,total,pct,timeSec:sec,themeMap,hintCount:state.hintUsed.length,errors:wrongs.map(a=>({id:a.id,chosen:a.chosen,correct:RAW[a.id].c}))});
-  if(storage.history.length>200) storage.history=storage.history.slice(0,200);
+  $('errorsList').innerHTML=wrongs.length
+    ? wrongs.map(a=>{
+        const q=RAW[a.id];
+        return `<div class="error-item">
+          <div class="error-q">${esc(q.q)}</div>
+          <div class="error-wrong">❌ Твой ответ: ${esc(q.a[a.chosen])}</div>
+          <div class="error-right">✅ Правильно: ${esc(q.a[q.c])}</div>
+          <div style="margin-top:6px;font-size:13px;color:var(--muted)">${esc(q.e||'')}</div>
+        </div>`;
+      }).join('')
+    : '<div class="card" style="text-align:center">Ошибок нет! Идеально! 🏆</div>';
+  storage.history.unshift({
+    id:Date.now(),date:Date.now(),ok,err,total,pct,timeSec:sec,
+    themeMap,hintCount:state.hintUsed.length,
+    errors:wrongs.map(a=>({id:a.id,chosen:a.chosen,correct:RAW[a.id].c}))
+  });
+  if(storage.history.length>200)storage.history=storage.history.slice(0,200);
   const wrongIds=new Set(storage.errorIds||[]);
   state.answers.forEach(a=>a.correct?wrongIds.delete(a.id):wrongIds.add(a.id));
-  storage.errorIds=[...wrongIds]; save();
+  storage.errorIds=[...wrongIds];
+  // удаляем текущую сессию из незавершённых
+  if(state.sessionId){
+    storage.sessions=storage.sessions.filter(s=>s.id!==state.sessionId);
+    state.sessionId=null;
+  }
+  save();
   $('repeatResBtn').style.display=wrongs.length?'block':'none';
-  delete storage.session; save(); showScreen('results');
+  showScreen('results');
 }
+// ---------- ИСТОРИЯ ----------
 function renderHistory(){
   const list=$('historyList');
-  if(!storage.history.length){ list.innerHTML='<div class="card" style="text-align:center;color:var(--muted)">Пока нет пройденных тестов</div>'; return; }
+  if(!storage.history.length){
+    list.innerHTML='<div class="card" style="text-align:center;color:var(--muted)">Пока нет пройденных тестов</div>';
+    return;
+  }
   list.innerHTML=storage.history.map((r,idx)=>{
-    const pct=r.pct, color=pct>=90?'var(--green)':pct>=70?'#e0a458':'var(--red)';
-    const m=Math.floor(r.timeSec/60), s=r.timeSec%60;
+    const pct=r.pct,color=pct>=90?'var(--green)':pct>=70?'#e0a458':'var(--red)';
+    const m=Math.floor(r.timeSec/60),s=r.timeSec%60;
     const themes=Object.keys(r.themeMap||{}).slice(0,2).join(', ');
     return `<div class="history-item" onclick="showHistoryDetail(${idx})">
-      <div class="history-head"><div class="history-pct" style="color:${color}">${pct}%</div><div style="font-size:13px;color:var(--muted)">${new Date(r.date).toLocaleString('ru')}</div></div>
-      <div class="history-meta"><span class="history-badge">✅ ${r.ok}</span><span class="history-badge" style="background:#fce4de;color:#c0392b">❌ ${r.err}</span><span class="history-badge">⏱ ${m}:${String(s).padStart(2,'0')}</span>${r.hintCount?`<span class="history-badge" style="background:#fff3e0;color:#b9770e">💡 ${r.hintCount}</span>`:''}</div>
+      <div class="history-head">
+        <div class="history-pct" style="color:${color}">${pct}%</div>
+        <div style="font-size:13px;color:var(--muted)">${new Date(r.date).toLocaleString('ru')}</div>
+      </div>
+      <div class="history-meta">
+        <span class="history-badge">✅ ${r.ok}</span>
+        <span class="history-badge" style="background:#fce4de;color:#c0392b">❌ ${r.err}</span>
+        <span class="history-badge">⏱ ${m}:${String(s).padStart(2,'0')}</span>
+        ${r.hintCount?`<span class="history-badge" style="background:#fff3e0;color:#b9770e">💡 ${r.hintCount}</span>`:''}
+      </div>
       <div class="history-meta" style="margin-top:6px">${esc(themes||'—')}</div>
     </div>`;
   }).join('');
 }
 function showHistoryDetail(idx){
-  const r=storage.history[idx]; if(!r) return;
-  const pct=r.pct, color=pct>=90?'var(--green)':pct>=70?'#e0a458':'var(--red)';
-  const m=Math.floor(r.timeSec/60), s=r.timeSec%60;
+  const r=storage.history[idx];if(!r)return;
+  const pct=r.pct,color=pct>=90?'var(--green)':pct>=70?'#e0a458':'var(--red)';
+  const m=Math.floor(r.timeSec/60),s=r.timeSec%60;
   let themesHtml='';
-  if(r.themeMap) themesHtml=Object.entries(r.themeMap).map(([t,d])=>{const p=Math.round(d.ok/d.total*100);const cls=p>=90?'good':p>=70?'mid':'bad';return `<div class="theme-row"><div class="theme-name">${esc(t)}</div><div class="theme-pct ${cls}">${p}% (${d.ok}/${d.total})</div></div>`;}).join('');
+  if(r.themeMap){
+    themesHtml=Object.entries(r.themeMap).map(([t,d])=>{
+      const p=Math.round(d.ok/d.total*100);
+      const cls=p>=90?'good':p>=70?'mid':'bad';
+      return `<div class="theme-row"><div class="theme-name">${esc(t)}</div><div class="theme-pct ${cls}">${p}% (${d.ok}/${d.total})</div></div>`;
+    }).join('');
+  }
   let errorsHtml='';
-  if(r.errors&&r.errors.length) errorsHtml=r.errors.map(e=>{const q=RAW[e.id];if(!q)return '';return `<div class="error-item"><div class="error-q">${esc(q.q)}</div><div class="error-wrong">❌ Твой ответ: ${esc(q.a[e.chosen])}</div><div class="error-right">✅ Правильно: ${esc(q.a[e.correct])}</div><div style="margin-top:6px;font-size:13px;color:var(--muted)">${esc(q.e||'')}</div></div>`;}).join('');
-  else errorsHtml='<div class="card" style="text-align:center">Ошибок не было! 🏆</div>';
-  $('historyDetailContent').innerHTML=`<h1>Результат</h1><div class="sub">${new Date(r.date).toLocaleString('ru')}</div><div style="text-align:center;font-size:48px;font-weight:700;color:${color}">${pct}%</div><div class="stats-bar"><div>✅ <span class="stat-ok">${r.ok}</span></div><div>❌ <span class="stat-err">${r.err}</span></div><div>⏱ <span style="color:var(--primary-dark)">${m}:${String(s).padStart(2,'0')}</span></div></div>${r.hintCount?`<div class="card" style="text-align:center;font-size:13px">💡 Подсказок использовано: <b>${r.hintCount}</b></div>`:''}<h2>По темам</h2><div class="card">${themesHtml||'—'}</div><h2>Ошибки</h2><div>${errorsHtml}</div><button class="sec" onclick="showScreen('history')">← Назад к истории</button>`;
+  if(r.errors&&r.errors.length){
+    errorsHtml=r.errors.map(e=>{
+      const q=RAW[e.id];if(!q)return '';
+      return `<div class="error-item">
+        <div class="error-q">${esc(q.q)}</div>
+        <div class="error-wrong">❌ Твой ответ: ${esc(q.a[e.chosen])}</div>
+        <div class="error-right">✅ Правильно: ${esc(q.a[e.correct])}</div>
+        <div style="margin-top:6px;font-size:13px;color:var(--muted)">${esc(q.e||'')}</div>
+      </div>`;
+    }).join('');
+  }else{
+    errorsHtml='<div class="card" style="text-align:center">Ошибок не было! 🏆</div>';
+  }
+  $('historyDetailContent').innerHTML=`
+    <h1>Результат</h1>
+    <div class="sub">${new Date(r.date).toLocaleString('ru')}</div>
+    <div style="text-align:center;font-size:48px;font-weight:700;color:${color}">${pct}%</div>
+    <div class="stats-bar">
+      <div>✅ <span class="stat-ok">${r.ok}</span></div>
+      <div>❌ <span class="stat-err">${r.err}</span></div>
+      <div>⏱ <span style="color:var(--primary-dark)">${m}:${String(s).padStart(2,'0')}</span></div>
+    </div>
+    ${r.hintCount?`<div class="card" style="text-align:center;font-size:13px">💡 Подсказок использовано: <b>${r.hintCount}</b></div>`:''}
+    <h2>По темам</h2>
+    <div class="card">${themesHtml||'—'}</div>
+    <h2>Ошибки</h2>
+    <div>${errorsHtml}</div>
+    <button class="sec" onclick="showScreen('history')">← Назад к истории</button>`;
   showScreen('historyDetail');
 }
-function clearHistory(){ showModal('Очистить всю историю результатов?','Очистить',()=>{storage.history=[];save();renderHistory();}); }
+function clearHistory(){
+  showModal('Очистить всю историю результатов?','Очистить',()=>{
+    storage.history=[];save();renderHistory();
+  });
+}
+// ---------- РЕДАКТОР ----------
 function renderEditor(){
-  const sel=$('editorTheme'); const themes=[...new Set(RAW.map(q=>q.t))];
-  if(!sel.options.length) sel.innerHTML=themes.map(t=>`<option value="${t}">${t}</option>`).join('');
+  const sel=$('editorTheme');
+  const themes=[...new Set(RAW.map(q=>q.t))];
+  if(!sel.options.length)sel.innerHTML=themes.map(t=>`<option value="${t}">${t}</option>`).join('');
   const theme=sel.value||themes[0];
   const search=($('editorSearch').value||'').toLowerCase();
   const list=$('editorList');
   let items=RAW.map((q,i)=>({...q,_id:i})).filter(q=>q.t===theme);
-  if(search) items=items.filter(q=>q.q.toLowerCase().includes(search));
-  list.innerHTML=items.map(q=>`<div class="editor-item"><div class="editor-q">${esc(q.q)}</div><div class="editor-answers">${q.a.map((ans,ai)=>`<label><input type="radio" name="ed_${q._id}" ${ai===q.c?'checked':''} onchange="setCorrect(${q._id},${ai})">${esc(ans)}</label>`).join('')}</div></div>`).join('');
+  if(search)items=items.filter(q=>q.q.toLowerCase().includes(search));
+  list.innerHTML=items.map(q=>`
+    <div class="editor-item">
+      <div class="editor-q">${esc(q.q)}</div>
+      <div class="editor-answers">
+        ${q.a.map((ans,ai)=>`
+          <label>
+            <input type="radio" name="ed_${q._id}" ${ai===q.c?'checked':''} onchange="setCorrect(${q._id},${ai})">
+            ${esc(ans)}
+          </label>`).join('')}
+      </div>
+    </div>`).join('');
 }
-function setCorrect(qid, ai){ RAW[qid].c=ai; if(!storage.customCorrect) storage.customCorrect={}; storage.customCorrect[qid]=ai; save(); }
+function setCorrect(qid,ai){
+  RAW[qid].c=ai;
+  if(!storage.customCorrect)storage.customCorrect={};
+  storage.customCorrect[qid]=ai;
+  save();
+}
+// ---------- ПОДЕЛИТЬСЯ / ПОВТОР ----------
 function shareResult(){
-  const h=storage.history; if(!h.length) return;
-  const r=h[0], text=`Мой результат теста: ${r.pct}% (${r.ok}/${r.total})`;
-  if(navigator.share) navigator.share({title:'Результат теста',text:text}).catch(()=>{}); else showModal(text);
+  const h=storage.history;
+  if(!h.length)return;
+  const r=h[0],text=`Мой результат теста: ${r.pct}% (${r.ok}/${r.total})`;
+  if(navigator.share)navigator.share({title:'Результат теста',text:text}).catch(()=>{});
+  else showModal(text);
 }
-function repeatErrorsFromResult(){ repeatErrors(); }
+function repeatErrorsFromResult(){repeatErrors();}
+// ---------- СТАРТ ----------
 renderHome();
 </script>
 </body>
