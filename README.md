@@ -1,3 +1,4 @@
+<!DOCTYPE html>
 <html lang="ru">
 <head>
 <meta charset="UTF-8">
@@ -22,9 +23,8 @@ body{
   line-height:1.5;
   min-height:100vh;
 }
-/* ФОН ТОЛЬКО НА ГЛАВНОЙ */
 body.home-bg{
-  background-image:url('https://img-20261215-002619-31.diskovod.online');
+  background-image:url('https://img-20261215-002619-31.diskovod.online/api/publications/cmxno19ln4j99xxikwkohkwf5/view?fileId=cmxno19ln4j9axxik7zuj2di1&amp;v=1797276519131');
   background-size:cover;
   background-position:center top;
   background-repeat:no-repeat;
@@ -39,7 +39,6 @@ body.home-bg::before{
   z-index:-1;
   pointer-events:none;
 }
-/* обычный фон для теста, редактора, истории */
 body:not(.home-bg){
   background:#fff;
   color:var(--text);
@@ -56,15 +55,7 @@ button.sec{background:#fff;color:var(--primary-dark);border:1.5px solid var(--pr
 button.warn{background:linear-gradient(135deg,#f5b878 0%,#f7c98f 100%);box-shadow:0 3px 10px rgba(245,184,120,.3)}
 button.danger{background:linear-gradient(135deg,#ef8a7a 0%,#f5a396 100%);box-shadow:0 3px 10px rgba(239,138,122,.25)}
 button:disabled{background:#cfded9;box-shadow:none;opacity:.6;cursor:not-allowed}
-.card{
-  background:rgba(255,255,255,0.94);
-  backdrop-filter:blur(6px);
-  border-radius:18px;
-  padding:18px;
-  margin-bottom:14px;
-  box-shadow:var(--shadow);
-  border:1px solid var(--border);
-}
+.card{background:rgba(255,255,255,0.94);backdrop-filter:blur(6px);border-radius:18px;padding:18px;margin-bottom:14px;box-shadow:var(--shadow);border:1px solid var(--border)}
 .progress-wrap{height:10px;background:var(--border);border-radius:5px;overflow:hidden;margin:12px 0}
 .progress-fill{height:100%;background:linear-gradient(90deg,var(--primary),var(--primary-2));transition:width .4s ease;width:0;border-radius:5px}
 .q-number{font-size:12px;color:var(--primary-dark);margin-bottom:6px;text-transform:uppercase;letter-spacing:.5px;font-weight:600}
@@ -131,7 +122,7 @@ svg.circle .fg{stroke:var(--primary);transition:stroke-dashoffset .6s}
 </style>
 </head>
 <body class="home-bg">
-<!-- ГЛАВНАЯ -->
+
 <div id="home" class="screen active">
   <h1>📋 Тесты — Сестринское дело</h1>
   <div class="sub">Итоговая аттестация · <span id="totalCount"></span> вопросов</div>
@@ -146,7 +137,7 @@ svg.circle .fg{stroke:var(--primary);transition:stroke-dashoffset .6s}
   <button class="sec" id="shuffleBtn" onclick="toggleShuffle()">🔀 Перемешать: выкл</button>
   <button class="danger" onclick="resetAll()">🗑 Сбросить всё</button>
 </div>
-<!-- ТЕСТ -->
+
 <div id="quiz" class="screen">
   <div class="back-link" onclick="confirmExit()">← Выйти</div>
   <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
@@ -168,7 +159,7 @@ svg.circle .fg{stroke:var(--primary);transition:stroke-dashoffset .6s}
   <button class="hint-btn" id="hintBtn" onclick="useHint()">💡 Подсказать ответ</button>
   <button id="nextBtn" onclick="nextQuestion()" disabled>Дальше →</button>
 </div>
-<!-- РЕЗУЛЬТАТ -->
+
 <div id="results" class="screen">
   <h1>Результат</h1>
   <div class="circle-wrap">
@@ -189,7 +180,7 @@ svg.circle .fg{stroke:var(--primary);transition:stroke-dashoffset .6s}
   <button class="sec" onclick="shareResult()">📤 Поделиться результатом</button>
   <button class="sec" onclick="showScreen('home')">🏠 На главную</button>
 </div>
-<!-- ИСТОРИЯ -->
+
 <div id="history" class="screen">
   <div class="back-link" onclick="showScreen('home')">← Назад</div>
   <h1>📊 История результатов</h1>
@@ -197,12 +188,12 @@ svg.circle .fg{stroke:var(--primary);transition:stroke-dashoffset .6s}
   <div id="historyList"></div>
   <button class="sec" onclick="clearHistory()">🗑 Очистить историю</button>
 </div>
-<!-- ДЕТАЛИ ИСТОРИИ -->
+
 <div id="historyDetail" class="screen">
   <div class="back-link" onclick="showScreen('history')">← Назад к истории</div>
   <div id="historyDetailContent"></div>
 </div>
-<!-- РЕДАКТОР -->
+
 <div id="editor" class="screen">
   <div class="back-link" onclick="showScreen('home')">← Назад</div>
   <h1>✏️ Редактор ответов</h1>
@@ -211,7 +202,7 @@ svg.circle .fg{stroke:var(--primary);transition:stroke-dashoffset .6s}
   <input class="search-box" id="editorSearch" placeholder="🔍 Поиск по вопросу..." oninput="renderEditor()">
   <div id="editorList"></div>
 </div>
-<!-- МОДАЛКА -->
+
 <div class="modal-overlay" id="modal">
   <div class="modal">
     <p id="modalText"></p>
@@ -219,7 +210,7 @@ svg.circle .fg{stroke:var(--primary);transition:stroke-dashoffset .6s}
   </div>
 </div>
 <script>
-const RAW=[[
+const RAW=[
 {t:"Акушерство",q:"оценка новорожденного по шкале апгар проводится",a:["перед переводом из родового блока","на 10 минуте жизни","на 1-ой и 5-ой минутах жизни","перед выпиской из родильного дома"],c:2,e:"Шкала Апгар — стандартная оценка состояния новорождённого на 1-й и 5-й минутах жизни."},
 {t:"Акушерство",q:"гипогалактией называется",a:["непереносимость грудного молока у ребенка","воспаление молочной железы у женщины","снижение потребности ребенка в грудном молоке","снижение выработки молока в молочных железах"],c:3,e:"Гипогалактия — снижение лактации (выработки молока) у женщины."},
 {t:"Акушерство",q:"первым периодом родов считается период",a:["от начала родовой деятельности до раскрытия шейки матки","с момента рождения плода до рождения последа","от раскрытия шейки матки до изгнания плода","с момента отхождения околоплодных вод"],c:0,e:"Первый период родов — раскрытие шейки матки (от начала схваток до полного раскрытия)."},
